@@ -560,7 +560,10 @@ function answer(k) {
   updateHeader();
   persist();
   clearTimeout(advanceTimer);
-  advanceTimer = setTimeout(() => { advanceTimer = null; nextTask(); }, 1400);
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = null;
+    if (S.answered && $("game").classList.contains("active")) $("btnNext").click();
+  }, 1200);
 }
 
 function nextTask() {
