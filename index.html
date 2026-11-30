@@ -114,10 +114,24 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
     <h1 class="logo">STREAMLIT QUEST</h1>
     <p class="sub">Интерфейсті орналастыру компоненттерін меңгер!</p>
     <p class="best">Рекорд: <b id="bestVal">0</b></p>
+    <button class="btn sec" id="btnDaily">🌟 Күннің сұрағы</button>
+    <p class="best" id="dailyStatus" style="margin:0 0 12px"></p>
     <button class="btn primary" id="btnStart">Ойынды бастау</button>
     <button class="btn" id="btnContinue" hidden>Жалғастыру</button>
     <button class="btn sec" id="btnRules">Ойын ережелері</button>
     <button class="btn sec small" id="btnMute" aria-label="Дыбысты қосу/өшіру" style="margin-top:14px">🔊 Дыбыс</button>
+  </section>
+
+  <!-- Күннің сұрағы -->
+  <section id="daily" class="screen">
+    <h2 class="intro-title">🌟 Күннің сұрағы</h2>
+    <p class="intro-desc" id="dailyStreak"></p>
+    <div class="qcard">
+      <h2 class="qtext" id="dailyQuestion"></h2>
+      <div id="dailyOptions"></div>
+      <div class="fb" id="dailyFeedback" aria-live="polite"></div>
+    </div>
+    <button class="btn sec" id="btnDailyBack" style="margin-top:16px">Артқа</button>
   </section>
 
   <!-- Ережелер -->
@@ -132,6 +146,7 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
         <li>Деңгейлерді аяқтап, марапаттар жинаңыз.</li>
         <li>Әр деңгейде 3 жүрек бар. Қате жауап немесе уақыт бітуі — 1 жүрек. Жүрек таусылса, деңгей қайта басталады.</li>
         <li>Соңғы деңгейде босс бар: оны жеңу үшін кемінде 4 дұрыс жауап беру керек.</li>
+        <li>Күннің сұрағына күніне бір рет жауап беріңіз: дұрыс жауап +50 ұпай, ал күн сайын қатысу серияны арттырады.</li>
         <li>Прогресс пен рекорд осы браузерде сақталады.</li>
       </ul>
     </div>
@@ -256,6 +271,7 @@ const REWARDS = [
 const FINAL_REWARD = { e: "🏆", n: "Кодтау аңызы" };
 const TOTAL = LEVELS.reduce((s, l) => s + l.tasks.length, 0);
 const KEY = "streamlitQuest.v1";
+const DAILY_KEY = "streamlitQuest.daily.v1";
 
 /* ===== Күй ===== */
 const TIME_Q = 15000, LIVES = 3, BOSS_HP = 80, BOSS_DMG = 20;
@@ -269,6 +285,7 @@ const STORY = [
 ];
 const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], attemptKeys: [], inLevel: false, stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
 let S = fresh(), best = 0, muted = false, qTimer = null, audio = null;
+let daily = { day: "", streak: 0, points: 0 };
 const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
 
 const $ = id => document.getElementById(id);
@@ -284,9 +301,59 @@ function load() {
     if (d.run) window._run = d.run;
     muted = !!d.muted;
   } catch (e) {}
+  try { daily = Object.assign(daily, JSON.parse(localStorage.getItem(DAILY_KEY) || "{}")); } catch (e) {}
   $("bestVal").textContent = best;
   $("btnContinue").hidden = !window._run;
   $("btnMute").textContent = muted ? "🔇" : "🔊";
+  updateDailyStatus();
+}
+
+function localDay() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function updateDailyStatus() {
+  $("dailyStatus").textContent = `🔥 Қатарынан: ${daily.streak} күн · Бонус ұпайы: ${daily.points}`;
+}
+function openDaily() {
+  const day = localDay();
+  const tasks = LEVELS.flatMap(level => level.tasks);
+  const dayNumber = Math.floor(new Date(`${day}T00:00:00Z`).getTime() / 86400000);
+  const task = tasks[((dayNumber % tasks.length) + tasks.length) % tasks.length];
+  $("dailyQuestion").textContent = task.q;
+  $("dailyFeedback").textContent = "";
+  $("dailyFeedback").className = "fb";
+  $("dailyStreak").textContent = `Қатарынан ${daily.streak} күн · Бүгін дұрыс жауап берсеңіз +50 бонус ұпай аласыз.`;
+  const options = $("dailyOptions");
+  options.innerHTML = "";
+  const order = shuffle(task.o.map((_, i) => i));
+  order.forEach(index => {
+    const button = document.createElement("button");
+    button.className = "opt";
+    button.textContent = task.o[index];
+    button.disabled = daily.day === day;
+    button.addEventListener("click", () => answerDaily(index, task, day));
+    options.appendChild(button);
+  });
+  if (daily.day === day) {
+    $("dailyFeedback").textContent = `Бүгінгі сұраққа жауап бердіңіз. ${daily.points} бонус ұпай жиналды.`;
+  }
+  show("daily");
+}
+function answerDaily(index, task, day) {
+  if (daily.day === day) return;
+  const today = new Date(`${day}T00:00:00Z`);
+  const yesterday = new Date(today.getTime() - 86400000).toISOString().slice(0, 10);
+  daily.streak = daily.day === yesterday ? daily.streak + 1 : 1;
+  daily.day = day;
+  const correct = index === task.a;
+  if (correct) daily.points += 50;
+  [...$("dailyOptions").children].forEach(button => { button.disabled = true; });
+  const feedback = $("dailyFeedback");
+  feedback.className = `fb ${correct ? "ok" : "bad"}`;
+  feedback.textContent = `${correct ? "Дұрыс! +50 бонус ұпай." : `Бұл жолы болмады. Дұрыс жауап: ${task.o[task.a]}.`} ${task.e} Қатарынан ${daily.streak} күн.`;
+  try { localStorage.setItem(DAILY_KEY, JSON.stringify(daily)); } catch (e) {}
+  updateDailyStatus();
 }
 
 /* ===== Дыбыс ===== */
@@ -637,6 +704,8 @@ function confetti() {
 /* ===== Батырмалар ===== */
 $("btnStart").addEventListener("click", startNew);
 $("btnContinue").addEventListener("click", resume);
+$("btnDaily").addEventListener("click", openDaily);
+$("btnDailyBack").addEventListener("click", () => show("start"));
 $("btnRules").addEventListener("click", () => show("rules"));
 $("btnRulesBack").addEventListener("click", () => show("start"));
 $("btnLevelGo").addEventListener("click", startLevel);
