@@ -284,7 +284,7 @@ const STORY = [
   "Соңғы қорған! Босс Қате-Код сені күтіп тұр. Оны жеңу үшін 4 дұрыс жауап керек."
 ];
 const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], attemptKeys: [], inLevel: false, stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
-let S = fresh(), best = 0, muted = false, qTimer = null, audio = null;
+let S = fresh(), best = 0, muted = false, qTimer = null, advanceTimer = null, audio = null;
 let daily = { day: "", streak: 0, points: 0 };
 const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
 
@@ -440,6 +440,8 @@ function setHud() {
 }
 
 function renderTask() {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   const T = LEVELS[S.lvl].tasks[S.ti];
   S.order = shuffle(T.o.map((_, i) => i));
   $("hLevel").textContent = `${S.lvl + 1}-деңгей · ${S.ti + 1}/${LEVELS[S.lvl].tasks.length}`;
@@ -557,9 +559,13 @@ function answer(k) {
   refreshHint();
   updateHeader();
   persist();
+  clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(() => { advanceTimer = null; nextTask(); }, 1400);
 }
 
 function nextTask() {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   if (S.lives <= 0) return gameOver();
   S.ti++;
   if (S.ti >= LEVELS[S.lvl].tasks.length) return levelDone();
