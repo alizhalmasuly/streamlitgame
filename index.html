@@ -167,7 +167,6 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
       <pre class="qcode" id="qCode" hidden></pre>
       <div id="opts"></div>
       <div class="fb" id="fb" aria-live="polite"></div>
-      <div class="nextrow"><button class="btn primary" id="btnNext" hidden>Келесі</button></div>
     </div>
     <div class="tools"><button class="btn sec small" id="btnHint">50/50 (2)</button></div>
     <p class="hud" style="margin-top:12px;justify-content:center">Прогресс: <b id="pct">0%</b></p>
@@ -268,7 +267,7 @@ const STORY = [
   "Соңғы қорған! Босс Қате-Код сені күтіп тұр. Оны жеңу үшін 4 дұрыс жауап керек."
 ];
 const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
-let S = fresh(), best = 0, muted = false, qTimer = null, audio = null;
+let S = fresh(), best = 0, muted = false, qTimer = null, advanceTimer = null, audio = null;
 const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
 
 const $ = id => document.getElementById(id);
@@ -372,6 +371,8 @@ function setHud() {
 }
 
 function renderTask() {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   const T = LEVELS[S.lvl].tasks[S.ti];
   S.order = shuffle(T.o.map((_, i) => i));
   $("hLevel").textContent = `${S.lvl + 1}-деңгей · ${S.ti + 1}/${LEVELS[S.lvl].tasks.length}`;
@@ -390,7 +391,6 @@ function renderTask() {
   });
   $("fb").textContent = "";
   $("fb").className = "fb";
-  $("btnNext").hidden = true;
   S.answered = false;
   setHud();
   refreshHint();
@@ -481,17 +481,20 @@ function answer(k) {
     card.classList.add("bad-anim");
     sfx("bad");
   }
-  const last = S.ti === LEVELS[S.lvl].tasks.length - 1;
-  const dead = S.lives <= 0;
-  $("btnNext").textContent = dead ? "Жүрек таусылды" : last ? "Деңгейді аяқтау" : "Келесі";
-  $("btnNext").hidden = false;
   setHud();
   refreshHint();
   updateHeader();
   persist();
+  clearTimeout(advanceTimer);
+  advanceTimer = window.setTimeout(() => {
+    advanceTimer = null;
+    if (S.answered && $("game").classList.contains("active")) nextTask();
+  }, 1500);
 }
 
 function nextTask() {
+  clearTimeout(advanceTimer);
+  advanceTimer = null;
   if (S.lives <= 0) return gameOver();
   S.ti++;
   if (S.ti >= LEVELS[S.lvl].tasks.length) return levelDone();
@@ -636,7 +639,6 @@ $("btnContinue").addEventListener("click", resume);
 $("btnRules").addEventListener("click", () => show("rules"));
 $("btnRulesBack").addEventListener("click", () => show("start"));
 $("btnLevelGo").addEventListener("click", startLevel);
-$("btnNext").addEventListener("click", nextTask);
 $("btnHint").addEventListener("click", useHint);
 $("btnLdNext").addEventListener("click", showMap);
 $("btnGoRetry").addEventListener("click", startLevel);
