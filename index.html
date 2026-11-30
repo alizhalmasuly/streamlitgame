@@ -154,8 +154,8 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
         <li>Кодты реттеу мен финалда блоктарды басып, жұмыс аймағына жина.</li>
         <li>Кодты толықтырғанда команданы өзің тер; қатені жөндегенде ақаулы жолды бас.</li>
         <li>Деңгейлерді аяқтап, марапаттар жинаңыз.</li>
-        <li>Әр деңгейде 3 жүрек бар. Қате жауап немесе уақыт бітуі — 1 жүрек. Жүрек таусылса, деңгей қайта басталады.</li>
-        <li>Соңғы деңгейде босс бар: оны жеңу үшін кемінде 4 дұрыс жауап беру керек.</li>
+        <li>Әр деңгейде 5 жүрек бар. Қате жауап немесе уақыт бітуі — 1 жүрек. Жүрек таусылса, деңгейді қайта бастау керек.</li>
+        <li>Соңғы деңгейде босс бар: оны жеңу үшін екі тапсырманы дұрыс орында.</li>
         <li>Күннің сұрағына күніне бір рет жауап беріңіз: дұрыс жауап +50 ұпай, ал күн сайын қатысу серияны арттырады.</li>
         <li>Прогресс пен рекорд осы браузерде сақталады.</li>
       </ul>
@@ -243,19 +243,19 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
 /* ===== Деректер ===== */
 const LEVELS = [
   { icon: "🧭", name: "Барлау: интерфейсті орналастыр", desc: "Streamlit компоненттерін макеттегі орындарына орналастыр.", tasks: [
-    { type: "place", q: "Навигация мәзірін бүйірлік панельге орналастыр.", target: "ҚОСЫМША МӘЗІРІ", items: ["st.sidebar", "st.tabs()", "st.metric()"], a: 0, e: "st.sidebar мазмұнды бүйірлік панельге шығарады.", hint: "Атауында sidebar сөзі бар компонентті таңда." },
+    { type: "place", q: "Навигация мәзірін бүйірлік панельге орналастыр.", target: "ҚОСЫМША МӘЗІРІ", items: ["st.sidebar", "st.tabs()"], a: 0, e: "st.sidebar мазмұнды бүйірлік панельге шығарады.", hint: "Атауында sidebar сөзі бар компонентті таңда." },
     { type: "place", q: "Екі графикті қатар көрсету үшін бағанды орналастыр.", target: "ЕКІ БАҒАНДЫ МАКЕТ", items: ["st.expander()", "st.columns(2)", "st.container()"], a: 1, e: "st.columns(2) екі баған ұсынады.", hint: "columns — бағандар деген сөз." },
-    { type: "place", q: "Бөлімдерді қойындарға бөлу компонентін қой.", target: "ҚОЙЫНДЫ БЕТ", items: ["st.tabs()", "st.sidebar", "st.empty()"], a: 0, e: "st.tabs() мазмұнды қойындарға бөледі.", hint: "Қойындар ағылшынша tabs деп аталады." }
+    { type: "place", q: "Бөлімдерді қойындарға бөлу компонентін қой.", target: "ҚОЙЫНДЫ БЕТ", items: ["st.tabs()", "st.sidebar"], a: 0, e: "st.tabs() мазмұнды қойындарға бөледі.", hint: "Қойындар ағылшынша tabs деп аталады." }
   ]},
   { icon: "🧱", name: "Құрастыру: код блоктарын ретте", desc: "Қадамдарды басып, жұмыс істейтін кодты дұрыс ретпен жина.", tasks: [
-    { type: "order", q: "Бағандары бар Streamlit бетін құрастыр.", items: ["with col1:", "import streamlit as st", "    st.write('Сол жақ')", "col1, col2 = st.columns(2)"], a: [1, 3, 0, 2], e: "Алдымен кітапхананы импорттап, бағандарды жасап, содан кейін баған ішіне мазмұн жазамыз.", hint: "Импорттан баста; бағанның ішіндегі жол шегініспен жазылады." },
+    { type: "order", q: "Үш жолды дұрыс реттеп, бағанды баста.", items: ["with col1:", "import streamlit as st", "col1, col2 = st.columns(2)"], a: [1, 2, 0], e: "Алдымен Streamlit-ті импорттап, бағандарды жасап, with блогын бастаймыз.", hint: "Алдымен импорт жолын қой." },
     { type: "order", q: "Ашылып-жабылатын ақпарат блогын жина.", items: ["    st.write('Қосымша ақпарат')", "with st.expander('Толығырақ'):", "import streamlit as st"], a: [2, 1, 0], e: "Expander блогы with арқылы ашылып, мазмұны ішіне шегініспен жазылады.", hint: "with блогының мазмұны соңында тұрады." },
     { type: "order", q: "Пайдаланушы таңдауын көрсететін блокты ретте.", items: ["with tab1:", "    st.write('Бірінші бөлім')", "tab1, tab2 = st.tabs(['Бір', 'Екі'])"], a: [2, 0, 1], e: "Алдымен қойындар жасалады, содан кейін әр қойындыға мазмұн қосылады.", hint: "st.tabs жолы блоктардың алдында болуы керек." }
   ]},
   { icon: "⌨️", name: "Шеберхана: кодты толықтыр", desc: "Қажетті Streamlit командасын кодтың бос орнына өзің жаз.", tasks: [
-    { type: "fill", q: "Екі баған жасау командасын толықтыр.", prefix: "col1, col2 = st.", suffix: "(2)", a: "columns", e: "st.columns(2) бағандарды жасайды.", hint: "Команданың атауы көпше түрде: column + s." },
-    { type: "fill", q: "Сан көрсеткішінің карточкасын жаса.", prefix: "st.", suffix: "('Келушілер', 1200)", a: "metric", e: "st.metric тақырып пен мәні бар көрсеткіш карточкасын салады.", hint: "Бұл әдіс атауы өлшем-көрсеткіш деген мағынаны береді." },
-    { type: "fill", q: "Қолданушыдан сан таңдауын сұрайтын виджетті жаз.", prefix: "age = st.", suffix: "('Жасы', 10, 99)", a: "number_input", e: "st.number_input сан енгізуге арналған.", hint: "Атауында number және input сөздері бар." }
+    { type: "fill", q: "Екі баған жасау командасын толықтыр.", prefix: "col1, col2 = st.", suffix: "(2)", words: ["columns", "sidebar", "tabs"], a: "columns", e: "st.columns(2) бағандарды жасайды.", hint: "Команданың атауы көпше түрде: column + s." },
+    { type: "fill", q: "Сан көрсеткішінің карточкасын жаса.", prefix: "st.", suffix: "('Келушілер', 1200)", words: ["metric", "button", "title"], a: "metric", e: "st.metric тақырып пен мәні бар көрсеткіш карточкасын салады.", hint: "Бұл әдіс атауы өлшем-көрсеткіш деген мағынаны береді." },
+    { type: "fill", q: "Қолданушыдан сан таңдауын сұрайтын виджетті жаз.", prefix: "age = st.", suffix: "('Жасы', 10, 99)", words: ["number_input", "text_input", "slider"], a: "number_input", e: "st.number_input сан енгізуге арналған.", hint: "Атауында number және input сөздері бар." }
   ]},
   { icon: "🛠️", name: "Жөндеу: қате жолды тап", desc: "Кодтағы ақаулы жолды басып, оны жөнде.", tasks: [
     { type: "debug", q: "Бұл бүйірлік мәзір ашылмайды. Қате жолды таңда.", lines: ["import streamlit as st", "st.side_bar.title('Мәзір')", "st.sidebar.button('Басты бет')"], a: 1, e: "Қате атауда: Streamlit-та st.sidebar деп, астыңғы сызықсыз жазылады.", hint: "Қате жолдағы sidebar ортасында қосымша астыңғы сызық бар." },
@@ -263,10 +263,8 @@ const LEVELS = [
     { type: "debug", q: "Көрсеткіш карточкасы шықпайды. Ақаулы жолды бас.", lines: ["import streamlit as st", "st.metrik('Температура', 25)", "st.write('Ауа райы')"], a: 1, e: "Әдістің дұрыс жазылуы — st.metric().", hint: "metric сөзінің әріптерін тексер." }
   ]},
   { icon: "🚀", name: "Финал: шағын қосымша жина", desc: "Код бөліктерін реттеп, жұмыс істейтін шағын панель құрастыр.", tasks: [
-    { type: "build", q: "Жобаның бастау қаңқасын жина.", items: ["st.title('Оқу панелі')", "import streamlit as st", "st.write('Апта статистикасы')"], a: [1, 0, 2], e: "Python алдымен Streamlit-ті импорттайды, содан соң тақырып пен мазмұнды шығарады.", hint: "Импорт әрқашан компоненттерден бұрын тұрады." },
-    { type: "build", q: "Сандарды екі бағанға бөліп көрсет.", items: ["    st.metric('Оқушы', 28)", "col1, col2 = st.columns(2)", "with col1:", "with col2:", "    st.metric('Сабақ', 12)", "    st.metric('Ұпай', 95)"], a: [1, 2, 0, 3, 4, 5], e: "Алдымен екі баған жасалады. Әр metric тиісті with блогының ішінде болады.", hint: "columns жолынан баста; әр with жолынан кейін өз мазмұны келеді." },
-    { type: "build", q: "Қойынды және жүктеу батырмасы бар бөлім жаса.", items: ["tab1, tab2 = st.tabs(['Дерек', 'Көмек'])", "with tab1:", "    st.file_uploader('Файлды таңда')", "with tab2:", "    st.write('CSV файлын жүкте')"], a: [0, 1, 2, 3, 4], e: "Алдымен tabs жасалады; одан кейін әр қойындының мазмұны өз блогына жазылады.", hint: "Қойынды анықтамасы барлық with блоктарынан бұрын болуы тиіс." },
-    { type: "build", q: "Соңғы экранға тақырып, көрсеткіш және түсіндірме қос.", items: ["st.title('Нәтижелер')", "st.metric('Орташа ұпай', 87)", "st.divider()", "st.write('Жақсы жұмыс!')"], a: [0, 1, 2, 3], e: "Алдымен тақырып, одан кейін көрсеткіш пен бөлгіш сызық, соңында түсіндірме мәтін беріледі.", hint: "Қысқа нұсқа: тақырып → көрсеткіш → сызық → мәтін." }
+    { type: "build", q: "Қарапайым есеп тақырыбын жина.", items: ["st.write('Апталық есеп')", "import streamlit as st", "st.title('Нәтижелер')"], a: [1, 2, 0], e: "Алдымен импорт, кейін тақырып, соңында мәтін жазылады.", hint: "Алдымен import жолын қой." },
+    { type: "build", q: "Тақырып пен сан карточкасын жинап, босс деңгейін аяқта.", items: ["st.metric('Орташа ұпай', 87)", "import streamlit as st", "st.title('Нәтижелер')"], a: [1, 2, 0], e: "Қосымша импорттан басталып, тақырып пен көрсеткішті көрсетеді.", hint: "Код кітапхананы импорттаудан басталады." }
   ]}
 ];
 const DAILY_QUESTIONS = [
@@ -280,12 +278,13 @@ const DAILY_QUESTIONS = [
 ];
 const FINAL_REWARD = { e: "🏆", n: "Кодтау аңызы" };
 const TOTAL = LEVELS.reduce((s, l) => s + l.tasks.length, 0);
-const KEY = "streamlitQuest.v2";
-const LEGACY_KEY = "streamlitQuest.v1";
+const KEY = "streamlitQuest.v3";
+const LEGACY_KEY = "streamlitQuest.v2";
+const OLDER_KEY = "streamlitQuest.v1";
 const DAILY_KEY = "streamlitQuest.daily.v1";
 
 /* ===== Күй ===== */
-const TIME_Q = 30000, LIVES = 3, BOSS_HP = 80, BOSS_DMG = 20;
+const TIME_Q = 45000, LIVES = 5, BOSS_HP = 40, BOSS_DMG = 20;
 const LAST = LEVELS.length - 1;
 const STORY = [
   "Картадан компоненттерді таңдап, интерфейстің тиісті орнына қой.",
@@ -294,7 +293,7 @@ const STORY = [
   "Қате жазылған код жолдарын тауып, жөнде.",
   "Компоненттерді жинап, шағын Streamlit қолданбасын аяқта."
 ];
-const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], attemptKeys: [], inLevel: false, stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
+const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], attemptKeys: [], inLevel: false, stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 8, tLeft: TIME_Q });
 let S = fresh(), best = 0, muted = false, qTimer = null, advanceTimer = null, audio = null;
 let daily = { day: "", streak: 0, points: 0 };
 const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
@@ -308,7 +307,7 @@ function persist() { save(S.inLevel || S.stars.some(s => s > 0) || S.done.length
 function load() {
   try {
     const saved = localStorage.getItem(KEY);
-    const d = JSON.parse(saved || localStorage.getItem(LEGACY_KEY) || "{}");
+    const d = JSON.parse(saved || localStorage.getItem(LEGACY_KEY) || localStorage.getItem(OLDER_KEY) || "{}");
     best = d.best || 0;
     if (saved && d.run) window._run = d.run;
     muted = !!d.muted;
@@ -489,6 +488,13 @@ function renderTask() {
     const input = document.createElement("input"); input.className = "answer-input"; input.id = "taskInput";
     input.autocomplete = "off"; input.spellcheck = false; input.setAttribute("aria-label", "Код командасын енгіз");
     box.appendChild(input);
+    if (T.words) {
+      const label = document.createElement("p"); label.className = "activity-label"; label.textContent = "Команданы таңдауға көмектесетін сөздер:"; box.appendChild(label);
+      T.words.forEach(word => {
+        const chip = document.createElement("button"); chip.type = "button"; chip.className = "btn sec small"; chip.textContent = word;
+        chip.addEventListener("click", () => { input.value = word; input.focus(); }); box.appendChild(chip);
+      });
+    }
     actionButton("Команданы енгізу", () => { S.response = input.value; answer(null); });
     input.addEventListener("keydown", event => { if (event.key === "Enter") { S.response = input.value; answer(null); } });
     setTimeout(() => input.focus(), 0);
@@ -671,7 +677,7 @@ function gameOver(bossAlive) {
   $("goIcon").textContent = boss ? "🐉" : "💀";
   $("goTitle").textContent = boss ? "Босс жеңілмеді!" : "Жүрек таусылды!";
   $("goText").textContent = boss
-    ? "Боссты жеңу үшін кемінде 4 дұрыс жауап керек. Деңгейді қайта бастаңыз."
+    ? "Боссты жеңу үшін финалдағы екі тапсырманы дұрыс орындаңыз. Қайта байқап көріңіз!"
     : "Бұл деңгейдің ұпайы жоғалды. Деңгейді қайта бастап, жүректі сақтаңыз.";
   show("gameover");
   sfx("bad");
