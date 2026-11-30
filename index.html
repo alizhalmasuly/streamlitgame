@@ -182,7 +182,6 @@ h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;mar
       <pre class="qcode" id="qCode" hidden></pre>
       <div id="opts"></div>
       <div class="fb" id="fb" aria-live="polite"></div>
-      <div class="nextrow"><button class="btn primary" id="btnNext" hidden>Келесі</button></div>
     </div>
     <div class="tools"><button class="btn sec small" id="btnHint">50/50 (2)</button></div>
     <p class="hud" style="margin-top:12px;justify-content:center">Прогресс: <b id="pct">0%</b></p>
@@ -460,7 +459,6 @@ function renderTask() {
   });
   $("fb").textContent = "";
   $("fb").className = "fb";
-  $("btnNext").hidden = true;
   S.answered = false;
   setHud();
   refreshHint();
@@ -551,10 +549,6 @@ function answer(k) {
     card.classList.add("bad-anim");
     sfx("bad");
   }
-  const last = S.ti === LEVELS[S.lvl].tasks.length - 1;
-  const dead = S.lives <= 0;
-  $("btnNext").textContent = dead ? "Жүрек таусылды" : last ? "Деңгейді аяқтау" : "Келесі";
-  $("btnNext").hidden = false;
   setHud();
   refreshHint();
   updateHeader();
@@ -562,7 +556,7 @@ function answer(k) {
   clearTimeout(advanceTimer);
   advanceTimer = window.setTimeout(() => {
     advanceTimer = null;
-    if (S.answered && $("game").classList.contains("active")) $("btnNext").click();
+    if (S.answered && $("game").classList.contains("active")) nextTask();
   }, 1200);
 }
 
@@ -718,7 +712,6 @@ $("btnDailyBack").addEventListener("click", () => show("start"));
 $("btnRules").addEventListener("click", () => show("rules"));
 $("btnRulesBack").addEventListener("click", () => show("start"));
 $("btnLevelGo").addEventListener("click", startLevel);
-$("btnNext").addEventListener("click", nextTask);
 $("btnHint").addEventListener("click", useHint);
 $("btnLdNext").addEventListener("click", showMap);
 $("btnGoRetry").addEventListener("click", startLevel);
