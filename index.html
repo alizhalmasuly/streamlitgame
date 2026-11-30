@@ -267,7 +267,7 @@ const STORY = [
   "Қате тұзағы. Кодтағы жасырын қатені тауып, дұрысын таңда.",
   "Соңғы қорған! Босс Қате-Код сені күтіп тұр. Оны жеңу үшін 4 дұрыс жауап керек."
 ];
-const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
+const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], attemptKeys: [], inLevel: false, stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
 let S = fresh(), best = 0, muted = false, qTimer = null, audio = null;
 const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
 
@@ -276,7 +276,7 @@ function show(id) { document.querySelectorAll(".screen").forEach(s => s.classLis
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function save(run) { try { localStorage.setItem(KEY, JSON.stringify({ best, run, muted })); } catch (e) {} }
-function persist() { save(S.stars.some(s => s > 0) || S.done.length ? S : null); }
+function persist() { save(S.inLevel || S.stars.some(s => s > 0) || S.done.length ? S : null); }
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -355,6 +355,7 @@ function openIntro() {
 
 function startLevel() {
   S.ti = 0; S.lvlScore = 0; S.lvlCorrect = 0; S.lvlWrong = 0;
+  S.attemptKeys = []; S.inLevel = true;
   S.lives = LIVES; S.boss = BOSS_HP; S.combo = 0;
   if (S.lvl === LAST) sfx("boss");
   renderTask();
@@ -449,7 +450,7 @@ function answer(k) {
   btns.forEach(b => b.disabled = true);
   const key = S.lvl + "-" + S.ti;
   const first = !S.done.includes(key);
-  if (first) S.done.push(key);
+  if (first) { S.done.push(key); S.attemptKeys.push(key); }
   const card = $("qcard");
   card.classList.remove("ok-anim", "bad-anim");
   void card.offsetWidth;
@@ -502,7 +503,9 @@ function rollback() {
   S.score -= S.lvlScore;
   S.correct -= S.lvlCorrect;
   S.wrong -= S.lvlWrong;
-  S.done = S.done.filter(k => !k.startsWith(S.lvl + "-"));
+  const attempted = new Set(S.attemptKeys);
+  S.done = S.done.filter(k => !attempted.has(k));
+  S.attemptKeys = [];
   S.hints += S.hintUsed.filter(k => k.startsWith(S.lvl + "-")).length;
   S.hintUsed = S.hintUsed.filter(k => !k.startsWith(S.lvl + "-"));
   S.lvlScore = 0; S.lvlCorrect = 0; S.lvlWrong = 0;
@@ -512,6 +515,7 @@ function rollback() {
 function gameOver(bossAlive) {
   stopQTimer();
   rollback();
+  S.inLevel = false;
   const boss = bossAlive === true;
   $("goIcon").textContent = boss ? "🐉" : "💀";
   $("goTitle").textContent = boss ? "Босс жеңілмеді!" : "Жүрек таусылды!";
@@ -525,6 +529,7 @@ function gameOver(bossAlive) {
 
 function levelDone() {
   stopQTimer();
+  S.inLevel = false;
   if (S.lvl === LAST && S.boss > 0) return gameOver(true);
   const n = LEVELS[S.lvl].tasks.length;
   const acc = S.lvlCorrect / n;
@@ -600,8 +605,7 @@ function resume() {
   const run = window._run;
   if (!run) return;
   S = Object.assign(fresh(), run);
-  S.answered = false;
-  if (S.ti > 0 && S.lives > 0) { renderTask(); show("game"); }
+  if (S.inLevel && S.lives > 0) { S.answered = false; renderTask(); show("game"); }
   else showMap();
 }
 
