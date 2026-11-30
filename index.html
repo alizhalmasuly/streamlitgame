@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060F">
+<title>STREAMLIT QUEST</title>
+<style>
+:root{--bg:#05060F;--bg2:#0B1028;--neon:#B14CFF;--cyan:#22D3EE;--txt:#F1F5FF;--mut:#94A3B8;--ok:#34D399;--bad:#F87171;--line:rgba(177,76,255,.45)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);background:radial-gradient(circle at 20% 10%,#1B0B3A 0%,transparent 45%),radial-gradient(circle at 85% 90%,#06313A 0%,transparent 40%),var(--bg);min-height:100dvh;overflow-x:hidden}
+.grid{position:fixed;inset:-50%;background-image:linear-gradient(rgba(34,211,238,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(177,76,255,.08) 1px,transparent 1px);background-size:44px 44px;transform:perspective(500px) rotateX(60deg);animation:gridMove 12s linear infinite;pointer-events:none;z-index:0}
+@keyframes gridMove{from{background-position:0 0}to{background-position:0 44px}}
+.scan{position:fixed;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none;z-index:1}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+main{position:relative;z-index:2;min-height:100dvh;display:flex;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(20px,env(safe-area-inset-bottom,0px))}
+.screen{display:none;width:100%;max-width:560px;flex-direction:column;align-items:center;text-align:center;margin:auto 0}
+.screen.active{display:flex}
+h1.logo{font-size:clamp(34px,11vw,64px);font-weight:900;letter-spacing:.04em;margin:8px 0 6px;background:linear-gradient(90deg,var(--neon),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 24px rgba(177,76,255,.35);line-height:1.05}
+.sub{color:var(--cyan);font-size:clamp(15px,4.2vw,18px);margin:0 0 26px}
+.best{font-family:ui-monospace,Menlo,monospace;color:var(--mut);margin:0 0 24px;font-size:15px}
+.best b{color:var(--txt)}
+.btn{position:relative;display:inline-block;min-height:50px;min-width:min(300px,100%);padding:12px 22px;margin:6px 0;border-radius:12px;border:2px solid var(--neon);background:rgba(177,76,255,.08);color:var(--txt);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;touch-action:manipulation;box-shadow:0 0 14px rgba(177,76,255,.35),inset 0 0 10px rgba(177,76,255,.15);transition:transform .12s,box-shadow .2s}
+.btn:hover,.btn:focus-visible{box-shadow:0 0 26px rgba(177,76,255,.7),0 0 10px var(--cyan);outline:none}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(90deg,var(--neon),#7C3AED);border-color:transparent;box-shadow:0 0 22px rgba(177,76,255,.6)}
+.btn.sec{border-color:var(--cyan);box-shadow:0 0 14px rgba(34,211,238,.3)}
+.panel{width:100%;background:rgba(11,16,40,.85);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 0 30px rgba(177,76,255,.15);backdrop-filter:blur(4px)}
+.rules{text-align:left;margin:0 0 18px;padding-left:22px;line-height:1.5;font-size:16px}
+.rules li{margin-bottom:8px}
+.lvl-icon{font-size:72px;line-height:1;margin:10px 0 14px;filter:drop-shadow(0 0 18px var(--cyan))}
+.intro-title{font-size:clamp(22px,6vw,30px);font-weight:800;margin:0 0 10px;color:var(--cyan)}
+.intro-desc{color:var(--mut);font-size:16px;line-height:1.5;margin:0 0 22px}
+.hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-family:ui-monospace,Menlo,monospace;margin-bottom:10px;color:var(--mut)}
+.hud b{color:var(--cyan)}
+.bar{width:100%;height:12px;border-radius:8px;background:#111833;border:1px solid var(--line);overflow:hidden;margin-bottom:18px;position:relative}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--cyan));box-shadow:0 0 14px var(--cyan);transition:width .6s ease}
+.fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 1.6s linear infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.qcard{width:100%;background:rgba(11,16,40,.9);border:1px solid var(--line);border-radius:18px;padding:20px 18px;text-align:left;box-shadow:0 0 28px rgba(177,76,255,.18)}
+.qcard.ok-anim{animation:okPulse .7s}
+.qcard.bad-anim{animation:badShake .5s}
+@keyframes okPulse{0%{box-shadow:0 0 0 rgba(52,211,153,0)}40%{box-shadow:0 0 40px rgba(52,211,153,.8);border-color:var(--ok)}100%{box-shadow:0 0 28px rgba(177,76,255,.18)}}
+@keyframes badShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.qtext{font-size:clamp(17px,4.8vw,21px);font-weight:700;line-height:1.4;margin:0 0 14px}
+.qcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(13px,3.6vw,15px);line-height:1.55;background:#050816;border:1px solid rgba(34,211,238,.3);border-left:4px solid var(--cyan);border-radius:10px;padding:12px 14px;margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere;color:#CFFAFE}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 14px;margin:0 0 10px;border-radius:12px;border:2px solid rgba(148,163,184,.3);background:rgba(15,23,42,.7);color:var(--txt);font-size:clamp(15px,4vw,16px);line-height:1.35;font-family:inherit;cursor:pointer;touch-action:manipulation;transition:border-color .2s,box-shadow .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--neon);box-shadow:0 0 14px rgba(177,76,255,.5)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:rgba(52,211,153,.12);box-shadow:0 0 18px rgba(52,211,153,.5)}
+.opt.wrong{border-color:var(--bad);background:rgba(248,113,113,.12);box-shadow:0 0 18px rgba(248,113,113,.5)}
+.fb{min-height:24px;margin:10px 0 4px;font-size:15px;line-height:1.45}
+.fb.ok{color:var(--ok)}
+.fb.bad{color:var(--bad)}
+.nextrow{display:flex;justify-content:center;margin-top:8px}
+.stat-list{list-style:none;padding:0;margin:0 0 16px;width:100%;text-align:left}
+.stat-list li{display:flex;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px dashed rgba(148,163,184,.25);font-size:16px}
+.stat-list b{color:var(--cyan)}
+.reward{font-size:44px;margin:8px 0 4px;filter:drop-shadow(0 0 14px var(--neon))}
+.reward-name{color:var(--cyan);font-weight:700;margin:0 0 14px}
+.final-title{font-size:clamp(22px,6.4vw,34px);font-weight:900;line-height:1.25;margin:10px 0 18px;background:linear-gradient(90deg,var(--neon),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.results{display:none;width:100%}
+.results.open{display:block;margin-top:14px}
+@media (max-width:380px){.lvl-icon{font-size:60px}.btn{min-width:100%}}
+.hud2{width:100%;display:flex;justify-content:space-between;align-items:center;margin:-4px 0 8px;font-family:ui-monospace,Menlo,monospace;font-size:14px;min-height:22px}
+.combo{color:#FBBF24;font-weight:800;text-shadow:0 0 10px #F59E0B;animation:pop .4s}
+.tmr span{color:var(--cyan);font-weight:800}
+.tbar{width:100%;height:8px;border-radius:6px;background:#111833;overflow:hidden;margin-bottom:14px}
+.tfill{height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--neon));transition:width .1s linear}
+.tfill.low{background:linear-gradient(90deg,#F87171,#FBBF24);box-shadow:0 0 12px #F87171}
+.opt.dim{opacity:.25;text-decoration:line-through}
+.tools{margin-top:12px;display:flex;justify-content:center}
+.btn.small{min-height:44px;min-width:0;padding:8px 18px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:rgba(11,16,40,.95);border:1px solid var(--neon);color:var(--txt);padding:12px 18px;border-radius:12px;z-index:9;transition:transform .35s;box-shadow:0 0 20px rgba(177,76,255,.5);max-width:90vw;text-align:center;font-size:15px}
+.toast.show{transform:translate(-50%,0)}
+.mute{display:none;z-index:6;background:rgba(11,16,40,.8);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:18px;cursor:pointer;color:var(--txt)}
+.stars{font-size:34px;letter-spacing:6px;color:#FBBF24;text-shadow:0 0 14px #F59E0B;margin:4px 0 8px}
+.newrec{color:#FBBF24;font-weight:900;font-size:18px;margin:0 0 6px;animation:pop .6s}
+.motto{color:var(--mut);margin:0 0 14px;font-size:15px}
+.fbadges{font-size:14px;color:var(--cyan);margin:0 0 14px;line-height:1.5}
+.lvl-icon{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+.screen.active .panel{animation:pop .4s ease}
+.path{display:flex;flex-direction:column;align-items:center;width:100%;gap:0}
+.link{width:4px;height:22px;background:linear-gradient(var(--neon),var(--cyan));opacity:.6}
+.mnode{width:100%;max-width:420px;display:flex;align-items:center;gap:14px;text-align:left;padding:12px 16px;border-radius:16px;border:2px solid var(--line);background:rgba(11,16,40,.85);color:var(--txt);font-family:inherit;cursor:pointer;min-height:64px;position:relative}
+.mnode.locked{opacity:.45;cursor:not-allowed}
+.mnode.open{border-color:var(--neon);box-shadow:0 0 18px rgba(177,76,255,.45)}
+.mnode.done{border-color:var(--ok)}
+.mnode .ic{font-size:28px;width:44px;text-align:center}
+.mnode .t{flex:1;font-weight:700}
+.mnode .t small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.mnode .stv{color:#FBBF24;letter-spacing:2px;font-size:14px}
+.avatar{position:absolute;right:-12px;top:-16px;font-size:26px;animation:float 2s ease-in-out infinite}
+.hearts{font-size:18px;letter-spacing:3px}
+.boss{width:100%;margin-bottom:12px;text-align:center;font-size:14px}
+.bbar{height:12px;border-radius:8px;background:#2a0f1f;border:1px solid #F87171;overflow:hidden;margin-top:4px}
+.bfill{height:100%;width:100%;background:linear-gradient(90deg,#F87171,#FBBF24);transition:width .5s}
+.story{font-style:italic;color:var(--cyan);margin:0 0 16px;line-height:1.5}
+.gbig{font-size:64px;margin:6px 0}
+</style>
+</head>
+<body>
+<div class="grid" aria-hidden="true"></div>
+<div class="scan" aria-hidden="true"></div>
+<canvas id="fx"></canvas>
+
+<main>
+  <!-- Стартовый экран -->
+  <section id="start" class="screen active">
+    <h1 class="logo">STREAMLIT QUEST</h1>
+    <p class="sub">Интерфейсті орналастыру компоненттерін меңгер!</p>
+    <p class="best">Рекорд: <b id="bestVal">0</b></p>
+    <button class="btn primary" id="btnStart">Ойынды бастау</button>
+    <button class="btn" id="btnContinue" hidden>Жалғастыру</button>
+    <button class="btn sec" id="btnRules">Ойын ережелері</button>
+    <button class="btn sec small" id="btnMute" aria-label="Дыбысты қосу/өшіру" style="margin-top:14px">🔊 Дыбыс</button>
+  </section>
+
+  <!-- Ережелер -->
+  <section id="rules" class="screen">
+    <h2 class="intro-title">Ойын ережелері</h2>
+    <div class="panel">
+      <ul class="rules">
+        <li>Ойын 5 деңгейден тұрады. Әр деңгейде тапсырмалар бар.</li>
+        <li>Дұрыс жауап — <b>+100 ұпай</b>, қате жауап — 0 ұпай.</li>
+        <li>Әр тапсырмаға бір рет жауап беріледі, ұпай екі рет жазылмайды.</li>
+        <li>Жауаптан кейін бірден тексеріліп, түсіндірме беріледі.</li>
+        <li>Деңгейлерді аяқтап, марапаттар жинаңыз.</li>
+        <li>Әр деңгейде 3 жүрек бар. Қате жауап немесе уақыт бітуі — 1 жүрек. Жүрек таусылса, деңгей қайта басталады.</li>
+        <li>Соңғы деңгейде босс бар: оны жеңу үшін кемінде 4 дұрыс жауап беру керек.</li>
+        <li>Прогресс пен рекорд осы браузерде сақталады.</li>
+      </ul>
+    </div>
+    <button class="btn sec" id="btnRulesBack" style="margin-top:20px">Артқа</button>
+  </section>
+
+  <!-- Деңгейге кіру -->
+  <section id="intro" class="screen">
+    <div class="lvl-icon" id="introIcon">📝</div>
+    <h2 class="intro-title" id="introTitle"></h2>
+    <p class="intro-desc" id="introDesc"></p>
+    <button class="btn primary" id="btnLevelGo">Бастау</button>
+  </section>
+
+  <!-- Жол картасы -->
+  <section id="map" class="screen">
+    <h2 class="intro-title">Жол картасы</h2>
+    <p class="intro-desc">Келесі деңгейге өту үшін ашық түйінді таңдаңыз.</p>
+    <div class="path" id="mapPath"></div>
+    <p class="hud" id="mapInfo" style="justify-content:center;margin-top:16px"></p>
+  </section>
+
+  <!-- Ойын экраны -->
+  <section id="game" class="screen" style="justify-content:flex-start;margin:0">
+    <div class="hud"><span id="hLevel"></span><span>Ұпай: <b id="hScore">0</b></span></div>
+    <div class="hud2"><span class="hearts" id="hearts"></span></div>
+    <div class="bar"><div class="fill" id="barFill"></div></div>
+    <div class="boss" id="bossWrap" hidden>🐉 Босс: Қате-Код <span id="bossTxt"></span><div class="bbar"><div class="bfill" id="bossFill"></div></div></div>
+    <div class="hud2"><span class="combo" id="combo" hidden></span><span class="tmr"><span id="tSec">15</span> с</span></div>
+    <div class="tbar"><div class="tfill" id="tFill"></div></div>
+    <div class="qcard" id="qcard">
+      <h2 class="qtext" id="qText"></h2>
+      <pre class="qcode" id="qCode" hidden></pre>
+      <div id="opts"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="nextrow"><button class="btn primary" id="btnNext" hidden>Келесі</button></div>
+    </div>
+    <div class="tools"><button class="btn sec small" id="btnHint">50/50 (2)</button></div>
+    <p class="hud" style="margin-top:12px;justify-content:center">Прогресс: <b id="pct">0%</b></p>
+  </section>
+
+  <!-- Деңгей аяқталды -->
+  <section id="levelDone" class="screen">
+    <div class="panel">
+      <div class="lvl-icon" id="ldIcon">🏁</div>
+      <h2 class="intro-title" id="ldTitle"></h2>
+      <p class="intro-desc" id="ldScore"></p>
+      <div class="stars" id="ldStars"></div>
+      <div class="reward" id="ldReward"></div>
+      <p class="reward-name" id="ldRewardName"></p>
+      <button class="btn primary" id="btnLdNext">Жол картасына</button>
+    </div>
+  </section>
+
+  <!-- Жеңілу -->
+  <section id="gameover" class="screen">
+    <div class="panel">
+      <div class="gbig" id="goIcon">💀</div>
+      <h2 class="intro-title" id="goTitle"></h2>
+      <p class="intro-desc" id="goText"></p>
+      <button class="btn primary" id="btnGoRetry">Деңгейді қайта бастау</button>
+      <button class="btn sec" id="btnGoMap">Жол картасына</button>
+    </div>
+  </section>
+
+  <!-- Финал -->
+  <section id="final" class="screen">
+    <div class="panel">
+      <p class="newrec" id="newRecord" hidden>🎉 Жаңа рекорд!</p>
+      <h1 class="final-title">ҚҰТТЫҚТАЙМЫЗ! СЕН STREAMLIT ШЕБЕРІСІҢ!</h1>
+      <p class="motto" id="motto"></p>
+      <div class="reward">🏆</div>
+      <p class="reward-name">Марапат: Кодтау аңызы</p>
+      <ul class="stat-list" id="stats"></ul>
+      <p class="fbadges" id="finalBadges"></p>
+      <button class="btn primary" id="btnReplay">Қайта ойнау</button>
+      <button class="btn sec" id="btnResults">Нәтижені көру</button>
+      <div class="results" id="results"><ul class="stat-list" id="levelStats"></ul></div>
+    </div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+</main>
+
+<script>
+/* ===== Деректер ===== */
+const LEVELS = [
+  { icon: "📝", name: "Білімді тексеру", desc: "5 сұрақ. Streamlit негіздерін тексеріңіз.", tasks: [
+    { q: "Streamlit қандай мақсатта қолданылады?", o: ["Видео монтаждау", "Операциялық жүйе орнату", "Веб-қосымшалар жасау", "Компьютердің жүйелік блогын жөндеу"], a: 2, e: "Streamlit — Python-да веб-қосымшалар жасауға арналған фреймворк." },
+    { q: "st.sidebar не үшін қолданылады?", o: ["Кесте құру", "Бүйірлік панель жасау", "Сурет өңдеу және сақтау", "Деректерді жою және тазалау"], a: 1, e: "st.sidebar элементтерді экранның бүйірлік панеліне орналастырады." },
+    { q: "st.columns(2) қандай қызмет атқарады?", o: ["Екі файл жүктейді", "Екі баған жасайды", "Екі терезе ашады", "Кодтағы қателерді автоматты түрде тексереді"], a: 1, e: "st.columns(2) экранды екі бағанға бөледі." },
+    { q: "st.tabs() не жасайды?", o: ["Диаграммалар салады", "Қойындар жасайды", "Батырмалар қосады", "Бет мазмұнындағы контейнерлерді біріктіреді"], a: 1, e: "st.tabs() мазмұнды қойындарға бөледі." },
+    { q: "st.expander() қандай мүмкіндік береді?", o: ["Файлды сақтау", "Деректерді есептеу және талдау", "Ақпаратты ашу және жасыру", "Қосымшаны толық жабу"], a: 2, e: "Expander мазмұнды ашылып-жабылатын блокта көрсетеді." }
+  ]},
+  { icon: "🎯", name: "Компонентті тап", desc: "Сипаттама бойынша дұрыс команданы таңдаңыз.", tasks: [
+    { q: "Интерфейсті екі немесе бірнеше бағанға бөледі.", o: ["st.container()", "st.columns()", "st.expander()", "st.file_uploader()"], a: 1, e: "Бағандарға бөлу үшін st.columns() қолданылады." },
+    { q: "Мазмұнды бірнеше қойындарға бөледі.", o: ["st.sidebar", "st.tabs()", "st.columns()", "st.file_uploader()"], a: 1, e: "Қойындар үшін st.tabs() қолданылады." },
+    { q: "Экранның сол жағында тұрақты панель жасайды.", o: ["st.expander()", "st.sidebar", "st.file_uploader()", "st.columns()"], a: 1, e: "Бүйірлік панель — st.sidebar." },
+    { q: "Элементтерді бір логикалық блокқа топтайды.", o: ["st.file_uploader()", "st.button()", "st.tabs()", "st.container()"], a: 3, e: "Топтастыру үшін st.container() қолданылады." }
+  ]},
+  { icon: "🧩", name: "Кодты толықтыр", desc: "Кодтағы бос орынға дұрыс команданы қойыңыз.", tasks: [
+    { q: "Бос орынды толтырыңыз:", code: "col1, col2 = st.____(2)", o: ["columns", "tabs", "sidebar", "container"], a: 0, e: "st.columns(2) екі баған жасайды." },
+    { q: "Бос орынды толтырыңыз:", code: 'with st.____("Толығырақ"):\n    st.write("Қосымша ақпарат")', o: ["expander", "tabs", "columns", "file_uploader"], a: 0, e: "Ашылатын блок — st.expander." },
+    { q: "Бос орынды толтырыңыз:", code: 'st.____("Температура", "25 °C", "+2 °C")', o: ["metric", "divider", "empty", "expander"], a: 0, e: "Көрсеткіш карточкасы — st.metric." }
+  ]},
+  { icon: "🐞", name: "Қатені тап", desc: "Кодтағы қатені табыңыз.", tasks: [
+    { q: "Кодта қате бар ма?", code: 'import streamlit as st\ncol1, col2 = st.columns(2)\nwith col1:\n    st.write("Бірінші баған")\nwith col2:\n    st.write("Екінші баған")', o: ["Иә, columns орнына column жазылуы керек.", "Жоқ, код дұрыс жазылған.", "st.columns() қолдануға болмайды.", "with командасы қажет емес."], a: 1, e: "Код дұрыс: st.columns(2) екі баған жасайды." },
+    { q: "Кодта қате бар ма?", code: 'import streamlit as st\nst.sidebar.title("Мәзір")\nst.side_bar.button("Басты бет")', o: ["Иә, st.side_bar орнына st.sidebar керек.", "Жоқ, код дұрыс жазылған.", "st.title() командасы қолданылмайды.", "Иә, with блогы дұрыс емес, оны алып тастау керек."], a: 0, e: "Дұрыс атау — st.sidebar." }
+  ]},
+  { icon: "🏁", name: "Финалдық сынақ", desc: "Күрделі сұрақтар. Соңғы сынақ!", tasks: [
+    { q: "Sidebar мен Container айырмашылығы қандай?", o: ["Sidebar — бүйірлік панель, Container — топтау блогы", "Екеуі де бірдей қызмет атқарады, тек аты ғана басқаша болады", "Sidebar тек кестеге, Container тек суретке арналған", "Container бүйірлік панель жасайды, ал sidebar блок"], a: 0, e: "Sidebar — бүйірлік панель, ал Container — элементтерді бір блокқа топтайды." },
+    { q: "st.tabs компонентінің қызметі қандай?", o: ["Файлды сақтау және жүктеу", "Деректерді дерекқорға жазу және оқу", "Бір бетте мазмұнды қойындарға бөліп көрсету", "Батырма басқанда бетті толық жабу және қайта ашу керек"], a: 2, e: "Қойындар мазмұнды бөлімдерге бөледі." },
+    { q: "Session State не үшін қажет?", o: ["Бетті жылдамырақ жүктеу", "Кестені сұрыптау", "Қайта орындау кезінде мәндерді сақтау", "Суретті өңдеу және оған фильтр қолдану"], a: 2, e: "Session State мәндерді скрипт қайта орындалғанда да сақтайды." },
+    { q: "Execution Model қалай жұмыс істейді?", o: ["Скрипт тек бір рет орындалады", "Әр әрекеттен кейін скрипт жоғарыдан төменге орындалады", "Скрипт тек серверде, браузерсіз орындалады", "Әр элемент жеке процесте және бөлек бетте орындалады, браузер басқарады"], a: 1, e: "Streamlit әр әрекеттен кейін скриптті жоғарыдан төменге қарай қайта орындайды." },
+    { q: "st.metric(), st.empty(), st.divider() қызметі қандай?", o: ["metric — карточка, empty — бос орын, divider — сызық", "metric — кесте жасайды, empty — файл сақтайды, divider — батырма қосады", "Үшеуі де батырма жасайды", "Үшеуі де бүйірлік панель жасайды"], a: 0, e: "metric — көрсеткіш карточкасы, empty — уақытша бос орын, divider — көлденең сызық." }
+  ]}
+];
+const REWARDS = [
+  { e: "🥉", n: "Python бастаушысы" },
+  { e: "🥈", n: "Streamlit зерттеушісі" },
+  { e: "🥇", n: "Streamlit шебері" }
+];
+const FINAL_REWARD = { e: "🏆", n: "Кодтау аңызы" };
+const TOTAL = LEVELS.reduce((s, l) => s + l.tasks.length, 0);
+const KEY = "streamlitQuest.v1";
+
+/* ===== Күй ===== */
+const TIME_Q = 15000, LIVES = 3, BOSS_HP = 80, BOSS_DMG = 20;
+const LAST = LEVELS.length - 1;
+const STORY = [
+  "Streamlit қаласының қақпасы ашылды. Алғашқы сұрақтар білімің қаншалықты екенін көрсетеді.",
+  "Компоненттер жолында сипаттаманы оқып, дұрыс команданы таңда.",
+  "Код зындандарында бос орынды дұрыс командамен толтыр.",
+  "Қате тұзағы. Кодтағы жасырын қатені тауып, дұрысын таңда.",
+  "Соңғы қорған! Босс Қате-Код сені күтіп тұр. Оны жеңу үшін 4 дұрыс жауап керек."
+];
+const fresh = () => ({ lvl: 0, unlocked: 0, ti: 0, score: 0, correct: 0, wrong: 0, lvlScore: 0, lvlCorrect: 0, lvlWrong: 0, lives: LIVES, boss: BOSS_HP, order: [], done: [], hintUsed: [], stars: [0, 0, 0, 0, 0], rewards: [], badges: [], answered: false, combo: 0, bestCombo: 0, hints: 2, tLeft: TIME_Q });
+let S = fresh(), best = 0, muted = false, qTimer = null, audio = null;
+const MOTTOS = ["Керемет! Сіз Streamlit-пен сенімді жұмыс істей аласыз.", "Әрбір қате — жаңа сабақ.", "Компоненттерді енді қалай орналастыру керектігін білесіз!"];
+
+const $ = id => document.getElementById(id);
+function show(id) { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); }
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function save(run) { try { localStorage.setItem(KEY, JSON.stringify({ best, run, muted })); } catch (e) {} }
+function persist() { save(S.stars.some(s => s > 0) || S.done.length ? S : null); }
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || "{}");
+    best = d.best || 0;
+    if (d.run) window._run = d.run;
+    muted = !!d.muted;
+  } catch (e) {}
+  $("bestVal").textContent = best;
+  $("btnContinue").hidden = !window._run;
+  $("btnMute").textContent = muted ? "🔇" : "🔊";
+}
+
+/* ===== Дыбыс ===== */
+function beep(freq, dur, type = "square", vol = 0.05, when = 0) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(audio.destination);
+    const t = audio.currentTime + when;
+    o.start(t); o.stop(t + dur);
+  } catch (e) {}
+}
+function sfx(kind) {
+  if (kind === "ok") { beep(660, .12); beep(990, .16, "square", .05, .1); }
+  else if (kind === "bad") beep(180, .25, "sawtooth", .06);
+  else if (kind === "tick") beep(880, .05, "square", .02);
+  else if (kind === "win") [523, 659, 784, 1046].forEach((f, i) => beep(f, .22, "triangle", .07, i * .12));
+  else if (kind === "boss") [220, 165, 110].forEach((f, i) => beep(f, .3, "sawtooth", .06, i * .15));
+}
+
+/* ===== Хабарлама және жетістіктер ===== */
+function toast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 1900);
+}
+function badge(name) { if (!S.badges.includes(name)) { S.badges.push(name); toast("🏅 Жетістік: " + name); } }
+
+/* ===== Жол картасы ===== */
+function showMap() {
+  const box = $("mapPath");
+  box.innerHTML = "";
+  LEVELS.forEach((L, i) => {
+    const state = i > S.unlocked ? "locked" : S.stars[i] > 0 ? "done" : "open";
+    if (i > 0) { const l = document.createElement("div"); l.className = "link"; box.appendChild(l); }
+    const b = document.createElement("button");
+    b.className = "mnode " + state;
+    b.disabled = state === "locked";
+    b.innerHTML = `<span class="ic">${state === "locked" ? "🔒" : L.icon}</span><span class="t">${i + 1}. ${L.name}<small>${state === "done" ? "Аяқталды" : state === "locked" ? "Жабық" : "Ашық"}</small></span><span class="stv">${"★".repeat(S.stars[i])}${"☆".repeat(3 - S.stars[i])}</span>`;
+    if (i === S.unlocked && state === "open") {
+      const av = document.createElement("span");
+      av.className = "avatar";
+      av.textContent = "🧑‍💻";
+      b.appendChild(av);
+    }
+    b.addEventListener("click", () => { S.lvl = i; openIntro(); });
+    box.appendChild(b);
+  });
+  const got = S.stars.reduce((a, b) => a + b, 0);
+  $("mapInfo").textContent = `Ұпай: ${S.score} · Жұлдыз: ${got}/${LEVELS.length * 3}`;
+  show("map");
+  persist();
+}
+
+function openIntro() {
+  const L = LEVELS[S.lvl];
+  $("introIcon").textContent = L.icon;
+  $("introTitle").textContent = `${S.lvl + 1}-деңгей: ${L.name}`;
+  $("introDesc").textContent = STORY[S.lvl] + (S.stars[S.lvl] > 0 ? " (Бұл деңгейдің ұпайы бұрын есептелген, қайталау ұпай бермейді.)" : "");
+  show("intro");
+}
+
+function startLevel() {
+  S.ti = 0; S.lvlScore = 0; S.lvlCorrect = 0; S.lvlWrong = 0;
+  S.lives = LIVES; S.boss = BOSS_HP; S.combo = 0;
+  if (S.lvl === LAST) sfx("boss");
+  renderTask();
+  show("game");
+}
+
+function setHud() {
+  $("hearts").textContent = "❤️".repeat(Math.max(0, S.lives)) + "🖤".repeat(LIVES - Math.max(0, S.lives));
+  const boss = S.lvl === LAST;
+  $("bossWrap").hidden = !boss;
+  if (boss) {
+    $("bossFill").style.width = (S.boss / BOSS_HP * 100) + "%";
+    $("bossTxt").textContent = S.boss > 0 ? `${S.boss} HP` : "жеңілді!";
+  }
+}
+
+function renderTask() {
+  const T = LEVELS[S.lvl].tasks[S.ti];
+  S.order = shuffle(T.o.map((_, i) => i));
+  $("hLevel").textContent = `${S.lvl + 1}-деңгей · ${S.ti + 1}/${LEVELS[S.lvl].tasks.length}`;
+  $("qText").textContent = T.q;
+  const pre = $("qCode");
+  pre.hidden = !T.code;
+  pre.textContent = T.code || "";
+  const box = $("opts");
+  box.innerHTML = "";
+  S.order.forEach((oi, k) => {
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.textContent = T.o[oi];
+    b.addEventListener("click", () => answer(k));
+    box.appendChild(b);
+  });
+  $("fb").textContent = "";
+  $("fb").className = "fb";
+  $("btnNext").hidden = true;
+  S.answered = false;
+  setHud();
+  refreshHint();
+  updateHeader();
+  startQTimer();
+  persist();
+}
+
+function refreshHint() {
+  const used = S.hintUsed.includes(S.lvl + "-" + S.ti);
+  $("btnHint").disabled = used || S.hints <= 0 || S.answered;
+  $("btnHint").textContent = `50/50 (${S.hints})`;
+}
+
+function useHint() {
+  if (S.answered) return;
+  const key = S.lvl + "-" + S.ti;
+  if (S.hintUsed.includes(key) || S.hints <= 0) return;
+  S.hintUsed.push(key);
+  S.hints--;
+  const T = LEVELS[S.lvl].tasks[S.ti];
+  const correctK = S.order.indexOf(T.a);
+  const wrongKs = shuffle(S.order.map((_, k) => k).filter(k => k !== correctK));
+  const btns = [...$("opts").children];
+  wrongKs.slice(0, 2).forEach(k => { btns[k].disabled = true; btns[k].classList.add("dim"); });
+  toast("50/50: 2 қате жауап жойылды");
+  refreshHint();
+  persist();
+}
+
+function startQTimer() {
+  stopQTimer();
+  S.tLeft = TIME_Q;
+  updateTimer();
+  qTimer = setInterval(() => {
+    S.tLeft -= 100;
+    if (S.tLeft < 5000 && S.tLeft % 1000 === 0) sfx("tick");
+    updateTimer();
+    if (S.tLeft <= 0) { stopQTimer(); answer(-1); }
+  }, 100);
+}
+function stopQTimer() { clearInterval(qTimer); qTimer = null; }
+function updateTimer() {
+  $("tFill").style.width = Math.max(0, S.tLeft / TIME_Q * 100) + "%";
+  $("tFill").classList.toggle("low", S.tLeft < 5000);
+  $("tSec").textContent = Math.max(0, Math.ceil(S.tLeft / 1000));
+}
+
+function answer(k) {
+  if (S.answered) return;
+  S.answered = true;
+  stopQTimer();
+  const T = LEVELS[S.lvl].tasks[S.ti];
+  const correctK = S.order.indexOf(T.a);
+  const btns = [...$("opts").children];
+  btns.forEach(b => b.disabled = true);
+  const key = S.lvl + "-" + S.ti;
+  const first = !S.done.includes(key);
+  if (first) S.done.push(key);
+  const card = $("qcard");
+  card.classList.remove("ok-anim", "bad-anim");
+  void card.offsetWidth;
+  const fb = $("fb");
+
+  if (k === correctK) {
+    S.combo++;
+    S.bestCombo = Math.max(S.bestCombo, S.combo);
+    const mult = S.combo >= 5 ? 2 : S.combo >= 3 ? 1.5 : 1;
+    const pts = Math.round(100 * mult);
+    btns[k].classList.add("right");
+    if (first) {
+      S.score += pts; S.lvlScore += pts; S.correct++; S.lvlCorrect++;
+      if (S.lvl === LAST) S.boss = Math.max(0, S.boss - BOSS_DMG);
+    }
+    fb.className = "fb ok";
+    fb.textContent = (first ? `Дұрыс! +${pts} ұпай` + (mult > 1 ? ` 🔥×${mult}` : "") + ". " : "Дұрыс. (Ұпай бұрын жазылған.) ") + T.e;
+    card.classList.add("ok-anim");
+    sfx("ok");
+    if (S.correct === 1) badge("Бірінші дұрыс жауап");
+    if (S.combo === 5) badge("Комбо шебері 🔥");
+  } else {
+    S.combo = 0;
+    if (k >= 0) btns[k].classList.add("wrong");
+    btns[correctK].classList.add("right");
+    if (first) { S.wrong++; S.lvlWrong++; S.lives--; }
+    fb.className = "fb bad";
+    fb.textContent = (k < 0 ? "Уақыт бітті! " : "Қате. ") + `Дұрыс жауап: ${T.o[T.a]}. ${T.e}`;
+    card.classList.add("bad-anim");
+    sfx("bad");
+  }
+  const last = S.ti === LEVELS[S.lvl].tasks.length - 1;
+  const dead = S.lives <= 0;
+  $("btnNext").textContent = dead ? "Жүрек таусылды" : last ? "Деңгейді аяқтау" : "Келесі";
+  $("btnNext").hidden = false;
+  setHud();
+  refreshHint();
+  updateHeader();
+  persist();
+}
+
+function nextTask() {
+  if (S.lives <= 0) return gameOver();
+  S.ti++;
+  if (S.ti >= LEVELS[S.lvl].tasks.length) return levelDone();
+  renderTask();
+}
+
+function rollback() {
+  S.score -= S.lvlScore;
+  S.correct -= S.lvlCorrect;
+  S.wrong -= S.lvlWrong;
+  S.done = S.done.filter(k => !k.startsWith(S.lvl + "-"));
+  S.hints += S.hintUsed.filter(k => k.startsWith(S.lvl + "-")).length;
+  S.hintUsed = S.hintUsed.filter(k => !k.startsWith(S.lvl + "-"));
+  S.lvlScore = 0; S.lvlCorrect = 0; S.lvlWrong = 0;
+  S.combo = 0; S.boss = BOSS_HP;
+}
+
+function gameOver(bossAlive) {
+  stopQTimer();
+  rollback();
+  const boss = bossAlive === true;
+  $("goIcon").textContent = boss ? "🐉" : "💀";
+  $("goTitle").textContent = boss ? "Босс жеңілмеді!" : "Жүрек таусылды!";
+  $("goText").textContent = boss
+    ? "Боссты жеңу үшін кемінде 4 дұрыс жауап керек. Деңгейді қайта бастаңыз."
+    : "Бұл деңгейдің ұпайы жоғалды. Деңгейді қайта бастап, жүректі сақтаңыз.";
+  show("gameover");
+  sfx("bad");
+  persist();
+}
+
+function levelDone() {
+  stopQTimer();
+  if (S.lvl === LAST && S.boss > 0) return gameOver(true);
+  const n = LEVELS[S.lvl].tasks.length;
+  const acc = S.lvlCorrect / n;
+  const stars = acc === 1 ? 3 : acc >= 0.6 ? 2 : 1;
+  S.stars[S.lvl] = Math.max(S.stars[S.lvl], stars);
+  S.unlocked = Math.min(Math.max(S.unlocked, S.lvl + 1), LAST);
+  if (S.lvlWrong === 0) badge("Таза деңгей 💎");
+  if (S.lvl === LAST) {
+    badge("Босс жеңген 🐉");
+    return finish();
+  }
+  const r = REWARDS[S.lvl];
+  if (r && !S.rewards.includes(r.e)) S.rewards.push(r.e);
+  $("ldIcon").textContent = LEVELS[S.lvl].icon;
+  $("ldTitle").textContent = `${S.lvl + 1}-деңгей аяқталды!`;
+  $("ldScore").textContent = `Деңгей ұпайы: ${S.lvlScore}`;
+  $("ldStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+  $("ldReward").textContent = r ? r.e : "✨";
+  $("ldRewardName").textContent = r ? `Марапат: ${r.n}` : "Келесі деңгей ашылды";
+  sfx("win");
+  persist();
+  show("levelDone");
+}
+
+function finish() {
+  stopQTimer();
+  const prevBest = best;
+  S.rewards.push(FINAL_REWARD.e);
+  best = Math.max(best, S.score);
+  save(null);
+  $("bestVal").textContent = best;
+  fillList($("stats"), [
+    ["Жалпы ұпай", S.score],
+    ["Дұрыс жауаптар", S.correct],
+    ["Қате жауаптар", S.wrong],
+    ["Ең үлкен комбо", "🔥 " + S.bestCombo],
+    ["Орындалған тапсырмалар", Math.round(S.done.length / TOTAL * 100) + "%"],
+    ["Дұрыс жауап пайызы", Math.round(S.correct / TOTAL * 100) + "%"]
+  ]);
+  fillList($("levelStats"), LEVELS.map((L, i) => [`${i + 1}-деңгей: ${L.name}`, "★".repeat(S.stars[i]) + "☆".repeat(3 - S.stars[i])]));
+  $("finalBadges").textContent = S.badges.length ? "Жетістіктер: " + S.badges.join(" · ") : "";
+  $("newRecord").hidden = !(S.score > prevBest && S.score > 0);
+  $("motto").textContent = MOTTOS[Math.floor(Math.random() * MOTTOS.length)];
+  $("results").classList.remove("open");
+  show("final");
+  sfx("win");
+  confetti();
+}
+
+function fillList(ul, rows) {
+  ul.innerHTML = "";
+  rows.forEach(([a, b]) => {
+    const li = document.createElement("li");
+    const s1 = document.createElement("span"); s1.textContent = a;
+    const s2 = document.createElement("b"); s2.textContent = b;
+    li.append(s1, s2);
+    ul.appendChild(li);
+  });
+}
+
+function updateHeader() {
+  $("hScore").textContent = S.score;
+  $("barFill").style.width = (S.done.length / TOTAL * 100) + "%";
+  $("pct").textContent = Math.round(S.done.length / TOTAL * 100) + "%";
+  const c = $("combo");
+  const mult = S.combo >= 5 ? 2 : S.combo >= 3 ? 1.5 : 1;
+  c.hidden = S.combo < 2;
+  c.textContent = `🔥 Комбо ${S.combo} (×${mult})`;
+}
+
+function startNew() { S = fresh(); window._run = null; save(null); showMap(); }
+function resume() {
+  const run = window._run;
+  if (!run) return;
+  S = Object.assign(fresh(), run);
+  S.answered = false;
+  if (S.ti > 0 && S.lives > 0) { renderTask(); show("game"); }
+  else showMap();
+}
+
+/* ===== Конфетти ===== */
+const cv = $("fx"), cx = cv.getContext("2d");
+function resizeFx() { cv.width = innerWidth; cv.height = innerHeight; }
+resizeFx();
+window.addEventListener("resize", resizeFx);
+function confetti() {
+  const colors = ["#B14CFF", "#22D3EE", "#FFFFFF", "#34D399", "#F472B6"];
+  const parts = Array.from({ length: 160 }, () => ({
+    x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.3,
+    vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 4,
+    r: 4 + Math.random() * 4, c: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  const t0 = performance.now();
+  (function frame(t) {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03;
+      cx.fillStyle = p.c;
+      cx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+    });
+    if (t - t0 < 3500) requestAnimationFrame(frame);
+    else cx.clearRect(0, 0, cv.width, cv.height);
+  })(t0);
+}
+
+/* ===== Батырмалар ===== */
+$("btnStart").addEventListener("click", startNew);
+$("btnContinue").addEventListener("click", resume);
+$("btnRules").addEventListener("click", () => show("rules"));
+$("btnRulesBack").addEventListener("click", () => show("start"));
+$("btnLevelGo").addEventListener("click", startLevel);
+$("btnNext").addEventListener("click", nextTask);
+$("btnHint").addEventListener("click", useHint);
+$("btnLdNext").addEventListener("click", showMap);
+$("btnGoRetry").addEventListener("click", startLevel);
+$("btnGoMap").addEventListener("click", showMap);
+$("btnReplay").addEventListener("click", startNew);
+$("btnResults").addEventListener("click", () => $("results").classList.toggle("open"));
+$("btnMute").addEventListener("click", () => { muted = !muted; $("btnMute").textContent = muted ? "🔇" : "🔊"; persist(); });
+
+load();
+</script>
+</body>
+</html>
